@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTS MAFIA - Gestione Banda</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --card: #15151c;
+      --card-inner: #0e0e14;
+      --border: #262633;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --gold: #eab308;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --orange: #f97316;
+      --purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 11, 15, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+    }
+
+    .brand span.red { color: var(--red); }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill.gold { color: var(--gold); border-color: rgba(234, 179, 8, 0.35); }
+    .stat-pill.green { color: var(--green); border-color: rgba(16, 185, 129, 0.35); }
+    .stat-pill.red { color: #f87171; border-color: rgba(220, 38, 38, 0.35); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px;
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1;
+      min-width: fit-content;
+      white-space: nowrap;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      padding: 20px 0 36px;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-glow {
+      box-shadow: 0 0 36px rgba(220, 38, 38, 0.12);
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 44px 14px 42px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid #323244;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-btn:hover { background: #262633; color: #fff; }
+
+    .autocomplete {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: #1a1a24;
+      border: 1px solid #323244;
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 30;
+      max-height: 300px;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .auto-item {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      border-bottom: 1px solid #242432;
+      transition: background 0.15s;
+    }
+    .auto-item:last-child { border-bottom: none; }
+    .auto-item:hover { background: #242432; }
+
+    .quick-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #d4d4d8;
+      transition: all 0.15s;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--red);
+      color: #fff;
+      background: rgba(220, 38, 38, 0.16);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+    }
+
+    .rank-Boss { background: rgba(234, 179, 8, 0.18); color: #facc15; border-color: rgba(234, 179, 8, 0.4); }
+    .rank-Viceboss { background: rgba(220, 38, 38, 0.18); color: #f87171; border-color: rgba(220, 38, 38, 0.4); }
+    .rank-Caporegime { background: rgba(249, 115, 22, 0.18); color: #fb923c; border-color: rgba(249, 115, 22, 0.4); }
+    .rank-Gorilla { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+    .rank-Seguace { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .rank-Aspirante { background: rgba(113, 113, 122, 0.22); color: #d4d4d8; border-color: rgba(113, 113, 122, 0.35); }
+
+    .tag-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #232330;
+      color: #d4d4d8;
+      border: 1px solid #323244;
+    }
+
+    .dot-online {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* Profile Grid */
+    .profile-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-name {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .fight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .fight-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: #f87171;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+    }
+
+    .time-pill {
+      background: #1d1d27;
+      border: 1px solid #323244;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stat-value { font-size: 1.05rem; }
+      .profile-name { font-size: 1.4rem; }
+    }
+
+    .member-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      text-align: left;
+      transition: border-color 0.15s;
+    }
+    .member-btn:hover { border-color: var(--red); }
+    .member-btn.current {
+      background: rgba(220, 38, 38, 0.15);
+      border-color: rgba(220, 38, 38, 0.65);
+    }
+
+    .linked-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(234, 179, 8, 0.06);
+      border: 1px solid rgba(234, 179, 8, 0.28);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    select {
+      background: var(--card-inner);
+      border: 1px solid #323244;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Squad colors */
+    .sq-red { background: rgba(220, 38, 38, 0.18); color: #f87171; border-color: rgba(220, 38, 38, 0.4); }
+    .sq-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
+    .sq-yellow { background: rgba(234, 179, 8, 0.18); color: #facc15; border-color: rgba(234, 179, 8, 0.4); }
+    .sq-orange { background: rgba(249, 115, 22, 0.18); color: #fb923c; border-color: rgba(249, 115, 22, 0.4); }
+    .sq-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .sq-purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+    .sq-zinc { background: rgba(161, 161, 170, 0.18); color: #e4e4e7; border-color: rgba(161, 161, 170, 0.4); }
+    .sq-dark { background: #232330; color: #d4d4d8; border-color: #3a3a4d; }
+
+    /* Stats 4 grid */
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .stats-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #1a1a24;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: var(--gold);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="hidden">Copiato negli appunti!</div>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" fill="#fff" viewBox="0 0 24 24">
+              <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+            </svg>
+          </span>
+          <span>OTS <span class="red">MAFIA</span></span>
+        </div>
+        <div class="subtitle">Portale Ufficiale Gestione Banda · Gradi, Punti Onore & Turni Lotte</div>
+        <div class="stats-strip">
+          <span class="stat-pill">👥 45/45 Membri</span>
+          <span class="stat-pill gold">🏆 45 327</span>
+          <span class="stat-pill green">💵 $641 918</span>
+          <span class="stat-pill red">🎖️ 52</span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Navigazione principale">
+        <button type="button" class="tab-btn active" data-tab="search">Cerca Membro</button>
+        <button type="button" class="tab-btn" data-tab="members">Classifica & Membri</button>
+        <button type="button" class="tab-btn" data-tab="squads">Turni Lotte</button>
+        <button type="button" class="tab-btn" data-tab="rules">Regole & Info</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: CERCA MEMBRO -->
+    <section id="tab-search">
+      <div class="card">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+          </span>
+          <input type="text" id="player-search" class="search-input" autocomplete="off" placeholder="Scrivi il tuo nome (es. Musta, Platinho, Re Serpico)..." />
+          <button type="button" id="clear-search" class="clear-btn hidden" title="Cancella">×</button>
+          <div id="autocomplete-list" class="autocomplete hidden"></div>
+        </div>
+        <div id="quick-picks" class="quick-picks"></div>
+      </div>
+
+      <div id="search-result">
+        <div class="card" style="text-align:center; padding: 36px 20px; border-style: dashed;">
+          <h2 style="font-size:1.15rem; font-weight:800; margin-bottom:6px;">Scheda Completa Membro</h2>
+          <p style="font-size:0.88rem; color:var(--muted); max-width:440px; margin:0 auto;">
+            Inserisci il tuo nome per vedere grado, livello, punti onore, attività, turno delle lotte, compagni di squadra e account collegati.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLASSIFICA & MEMBRI -->
+    <section id="tab-members" class="hidden">
+      <div class="card">
+        <div class="controls-row">
+          <div>
+            <h2 style="font-size:1.15rem; font-weight:900;">Classifica & Membri <span style="color:var(--muted); font-size:0.88rem;">(45)</span></h2>
+            <p style="font-size:0.78rem; color:var(--muted);">Tocca un membro per aprire la sua scheda completa</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="sort-select" style="font-size:0.78rem; color:var(--muted); font-weight:700;">Ordina:</label>
+            <select id="sort-select">
+              <option value="honor">Punti Onore</option>
+              <option value="level">Livello</option>
+              <option value="name">Nome (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:12px;">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+          </span>
+          <input type="text" id="members-search" class="search-input" style="padding:10px 14px 10px 38px; font-size:0.88rem;" autocomplete="off" placeholder="Filtra per nome nella classifica..." />
+        </div>
+
+        <div id="rank-filters" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <div id="members-list-container" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 3: TURNI LOTTE -->
+    <section id="tab-squads" class="hidden">
+      <div class="controls-row" style="margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:900;">Turni Lotte <span style="color:var(--muted); font-size:0.88rem;">(8 Blocchi)</span></h2>
+          <p style="font-size:0.78rem; color:var(--muted);">7 squadre da 3 lotte consecutive + Extra 23:00</p>
+        </div>
+        <button type="button" id="copy-all-squads-btn" class="btn-primary">
+          📋 Copia Turni per Discord
+        </button>
+      </div>
+      <div id="all-squads-container" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 4: REGOLE & INFO -->
+    <section id="tab-rules" class="hidden">
+      <div class="stats-grid-4">
+        <div class="stat-box">
+          <div class="stat-label">Membri</div>
+          <div class="stat-value">45/45</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Punti Banda</div>
+          <div class="stat-value" style="color:var(--gold);">45 327</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Cassa Banda</div>
+          <div class="stat-value" style="color:var(--green);">$641 918</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Trofei</div>
+          <div class="stat-value" style="color:#f87171;">52</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem; font-weight:900; margin-bottom:12px;">⚖️ Regole della Banda</h2>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#d4d4d8;">
+          <li>• <strong>Formato:</strong> 5 persone per lotta, organizzate in turni da <span style="color:var(--gold); font-weight:700;">3 lotte consecutive</span>.</li>
+          <li>• <strong>Puntualità:</strong> Presentatevi pronti <strong>in game</strong> almeno 5 minuti prima della prima lotta del vostro turno.</li>
+          <li>• <strong>Disciplina:</strong> Niente casino nel nascondiglio prima delle lotte, entrate <strong>in game</strong> in orario e mantenete massimo rispetto tra tutti i membri.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-color: rgba(220,38,38,0.35);">
+        <h2 style="font-size:1.05rem; font-weight:900; margin-bottom:12px;">⛔ Lotte Saltate</h2>
+        <div class="grid-2">
+          <div class="fight-row" style="margin:0; border-color:rgba(220,38,38,0.3);"><span style="font-weight:700; color:#fca5a5;">Aeroporto</span><span class="time-pill" style="color:#fca5a5;">17:45</span></div>
+          <div class="fight-row" style="margin:0; border-color:rgba(220,38,38,0.3);"><span style="font-weight:700; color:#fca5a5;">Compton Nord</span><span class="time-pill" style="color:#fca5a5;">20:25</span></div>
+          <div class="fight-row" style="margin:0; border-color:rgba(220,38,38,0.3);"><span style="font-weight:700; color:#fca5a5;">Viale delle Stelle</span><span class="time-pill" style="color:#fca5a5;">21:20</span></div>
+          <div class="fight-row" style="margin:0; border-color:rgba(220,38,38,0.3);"><span style="font-weight:700; color:#fca5a5;">Hollywood Boulevard</span><span class="time-pill" style="color:#fca5a5;">21:25</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem; font-weight:900; margin-bottom:12px;">🚫 Esclusi dalle Lotte</h2>
+        <div id="excluded-list" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem; font-weight:900; margin-bottom:12px;">🔗 Account Collegati</h2>
+        <div id="multi-account-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">OTS MAFIA · Portale Ufficiale Gestione Banda</div>
+  </footer>
+
+  <script>
+    const MEMBERS_DATA = [
+      { id: 1, name: "Platinho Ots", lv: 49, rank: "Boss", tags: [], honor: 1185502, activity: "1 h", excluded: false },
+      { id: 2, name: "Ots Musta", lv: 21, rank: "Viceboss", tags: [], honor: 367272, activity: "Online", excluded: false },
+      { id: 3, name: "Ots Mafia", lv: 9, rank: "Viceboss", tags: [], honor: 5000, activity: "14 h", excluded: false },
+      { id: 4, name: "Nohabla Ots", lv: 34, rank: "Caporegime", tags: [], honor: 101510, activity: "17 min", excluded: false },
+      { id: 5, name: "Ots Yanga", lv: 22, rank: "Caporegime", tags: ["Nuova leva"], honor: 766871, activity: "5 h", excluded: false },
+      { id: 6, name: "Edgardo Ots", lv: 46, rank: "Caporegime", tags: [], honor: 766392, activity: "Online", excluded: false },
+      { id: 7, name: "Nyx Ots", lv: 41, rank: "Caporegime", tags: ["Mentore"], honor: 56985, activity: "Online", excluded: false },
+      { id: 8, name: "Smoka Dobrasil", lv: 42, rank: "Caporegime", tags: [], honor: 44720, activity: "21 min", excluded: false },
+      { id: 9, name: "Cassy Ots", lv: 40, rank: "Gorilla", tags: ["Nuova leva"], honor: 25550, activity: "Online", excluded: false },
+      { id: 10, name: "Joker Ots", lv: 32, rank: "Gorilla", tags: ["Mentore"], honor: 143130, activity: "25 min", excluded: false },
+      { id: 11, name: "Pablo Tunisine", lv: 20, rank: "Gorilla", tags: ["Nuova leva"], honor: 41760, activity: "Online", excluded: false },
+      { id: 12, name: "Discepolo Bobby", lv: 21, rank: "Gorilla", tags: ["Nuova leva"], honor: 142315, activity: "2 h", excluded: false },
+      { id: 13, name: "Lilia Ots", lv: 29, rank: "Gorilla", tags: [], honor: 82045, activity: "1 h", excluded: true },
+      { id: 14, name: "Chanelle Ots", lv: 22, rank: "Gorilla", tags: ["Nuova leva"], honor: 14470, activity: "1 h", excluded: false },
+      { id: 15, name: "Elchapo Golly", lv: 40, rank: "Gorilla", tags: ["Mentore"], honor: 27440, activity: "14 h", excluded: false },
+      { id: 16, name: "Acab Inconnu", lv: 18, rank: "Gorilla", tags: ["Nuova leva"], honor: 14170, activity: "17 h", excluded: false },
+      { id: 17, name: "Zago Shb", lv: 23, rank: "Gorilla", tags: [], honor: 212332, activity: "2 h", excluded: false },
+      { id: 18, name: "Coco Bongo", lv: 43, rank: "Gorilla", tags: [], honor: 494080, activity: "50 min", excluded: false },
+      { id: 19, name: "Incubo Ots", lv: 19, rank: "Seguace", tags: ["Nuova leva"], honor: 5120, activity: "1 h", excluded: true },
+      { id: 20, name: "Gerhart Boothov", lv: 33, rank: "Seguace", tags: ["Nuova leva"], honor: 32920, activity: "Online", excluded: false },
+      { id: 21, name: "Paky Prime", lv: 21, rank: "Seguace", tags: ["Nuova leva"], honor: 39455, activity: "Online", excluded: false },
+      { id: 22, name: "Rico Coco", lv: 12, rank: "Aspirante", tags: ["Nuova leva"], honor: 252160, activity: "Online", excluded: false },
+      { id: 23, name: "Ots Family", lv: 15, rank: "Aspirante", tags: ["Nuova leva"], honor: 8340, activity: "14 h", excluded: false },
+      { id: 24, name: "Ots Comanda", lv: 11, rank: "Aspirante", tags: ["Nuova leva"], honor: 35030, activity: "5 h", excluded: false },
+      { id: 25, name: "Lopez Mvp", lv: 32, rank: "Aspirante", tags: [], honor: 1640, activity: "12 h", excluded: true },
+      { id: 26, name: "Ots Prime", lv: 16, rank: "Aspirante", tags: [], honor: 8660, activity: "14 h", excluded: false },
+      { id: 27, name: "Omgg Pushhspray", lv: 17, rank: "Aspirante", tags: ["Nuova leva"], honor: 3490, activity: "2 d", excluded: false },
+      { id: 28, name: "Yanga Ots", lv: 10, rank: "Aspirante", tags: ["Nuova leva"], honor: 3490, activity: "1 d", excluded: false },
+      { id: 29, name: "Ots Forlife", lv: 12, rank: "Aspirante", tags: ["Nuova leva"], honor: 31480, activity: "6 h", excluded: false },
+      { id: 30, name: "Giovanni Ots", lv: 11, rank: "Aspirante", tags: ["Nuova leva"], honor: 38735, activity: "6 h", excluded: false },
+      { id: 31, name: "Harraga Shooter", lv: 40, rank: "Aspirante", tags: ["Nuova leva"], honor: 55680, activity: "Online", excluded: false },
+      { id: 32, name: "Nonno Keko", lv: 39, rank: "Aspirante", tags: ["Nuova leva"], honor: 21310, activity: "9 h", excluded: true },
+      { id: 33, name: "Congo Nonchant", lv: 36, rank: "Aspirante", tags: ["Nuova leva"], honor: 3480, activity: "Online", excluded: true },
+      { id: 34, name: "Wili Ots", lv: 38, rank: "Aspirante", tags: ["Nuova leva"], honor: 0, activity: "13 h", excluded: false },
+      { id: 35, name: "Ell Medico", lv: 23, rank: "Aspirante", tags: [], honor: 41780, activity: "1 h", excluded: false },
+      { id: 36, name: "Sosa Ots", lv: 19, rank: "Aspirante", tags: ["Nuova leva"], honor: 53540, activity: "17 h", excluded: false },
+      { id: 37, name: "Superman Ots", lv: 38, rank: "Aspirante", tags: ["Nuova leva"], honor: 30430, activity: "17 h", excluded: false },
+      { id: 38, name: "Sir Mexicano", lv: 41, rank: "Aspirante", tags: [], honor: 38995, activity: "7 h", excluded: false },
+      { id: 39, name: "Shrek Bongo", lv: 23, rank: "Aspirante", tags: ["Nuova leva"], honor: 25000, activity: "21 h", excluded: false },
+      { id: 40, name: "Only Manita", lv: 34, rank: "Aspirante", tags: [], honor: 140650, activity: "1 d", excluded: false },
+      { id: 41, name: "Arnaldo Gentleman", lv: 39, rank: "Aspirante", tags: [], honor: 110080, activity: "58 min", excluded: false },
+      { id: 42, name: "Yessine Ayari", lv: 36, rank: "Aspirante", tags: [], honor: 64770, activity: "18 h", excluded: false },
+      { id: 43, name: "Re Serpico", lv: 36, rank: "Aspirante", tags: [], honor: 219407, activity: "Online", excluded: false },
+      { id: 44, name: "Venti Ots", lv: 19, rank: "Aspirante", tags: ["Nuova leva"], honor: 0, activity: "11 h", excluded: false },
+      { id: 45, name: "Katee Ash", lv: 40, rank: "Aspirante", tags: [], honor: 21910, activity: "21 h", excluded: false }
+    ];
+
+    const LINKED_ACCOUNTS = [
+      { label: "Wili Ots ↔ Venti Ots", aliases: ["wili", "venti"], accounts: ["Wili Ots", "Venti Ots"] },
+      { label: "Platinho Ots ↔ Ots Family", aliases: ["plata", "platinho", "ots family"], accounts: ["Platinho Ots", "Ots Family"] },
+      { label: "Ots Musta ↔ Giovanni Ots ↔ Ots Comanda", aliases: ["musta", "giovanni", "comanda"], accounts: ["Ots Musta", "Giovanni Ots", "Ots Comanda"] },
+      { label: "Superman Ots ↔ Omgg Pushhspray ↔ Sosa Ots", aliases: ["superman", "omgg", "omg", "sosa"], accounts: ["Superman Ots", "Omgg Pushhspray", "Sosa Ots"] },
+      { label: "Coco Bongo ↔ Shrek Bongo", aliases: ["coco", "shrek"], accounts: ["Coco Bongo", "Shrek Bongo"] }
+    ];
+
+    const SQUADS = [
+      {
+        name: "Squadra 1", emoji: "🔴", cls: "sq-red",
+        fights: [
+          { time: "18:20", location: "Porto (Harbour)" },
+          { time: "18:25", location: "Venice Ovest" },
+          { time: "18:40", location: "Discarica" }
+        ],
+        members: ["Ots Yanga", "Smoka Dobrasil", "Wili Ots", "Edgardo Ots", "Joker Ots"]
+      },
+      {
+        name: "Squadra 2", emoji: "🔵", cls: "sq-blue",
+        fights: [
+          { time: "18:45", location: "Santa Monica Beach" },
+          { time: "19:20", location: "Hollywood Est" },
+          { time: "19:25", location: "Compton Industriale" }
+        ],
+        members: ["Discepolo Bobby", "Acab Inconnu", "Coco Bongo", "Pablo Tunisine", "Chanelle Ots"]
+      },
+      {
+        name: "Squadra 3", emoji: "🟡", cls: "sq-yellow",
+        fights: [
+          { time: "19:40", location: "Union Station" },
+          { time: "19:45", location: "Scalo" },
+          { time: "20:00", location: "Pershing Square" }
+        ],
+        members: ["Platinho Ots", "Ots Musta", "Superman Ots", "Nyx Ots", "Nohabla Ots"]
+      },
+      {
+        name: "Squadra 4", emoji: "🟠", cls: "sq-orange",
+        fights: [
+          { time: "20:05", location: "Venice Canals" },
+          { time: "20:20", location: "Marina" },
+          { time: "20:40", location: "San Pedro Nordovest" }
+        ],
+        members: ["Zago Shb", "Ots Prime", "Ots Forlife", "Elchapo Golly", "Cassy Ots"]
+      },
+      {
+        name: "Squadra 5", emoji: "🟢", cls: "sq-green",
+        fights: [
+          { time: "20:45", location: "Compton Downtown" },
+          { time: "21:00", location: "Compton Nord" },
+          { time: "21:05", location: "Venice Est" }
+        ],
+        members: ["Ots Family", "Giovanni Ots", "Omgg Pushhspray", "Gerhart Boothov", "Paky Prime"]
+      },
+      {
+        name: "Squadra 6", emoji: "🟣", cls: "sq-purple",
+        fights: [
+          { time: "21:40", location: "Costa" },
+          { time: "21:45", location: "Hollywood Ovest" },
+          { time: "22:20", location: "Centro Città" }
+        ],
+        members: ["Venti Ots", "Shrek Bongo", "Rico Coco", "Harraga Shooter", "Katee Ash"]
+      },
+      {
+        name: "Squadra 7", emoji: "⚪", cls: "sq-zinc",
+        fights: [
+          { time: "22:25", location: "Compton Ovest" },
+          { time: "22:40", location: "San Pedro Centro" },
+          { time: "22:45", location: "Coastal San Pedro" }
+        ],
+        members: ["Ots Comanda", "Sosa Ots", "Yanga Ots", "Ell Medico", "Arnaldo Gentleman"]
+      },
+      {
+        name: "Extra 23:00", emoji: "⚫", cls: "sq-dark",
+        fights: [
+          { time: "23:00", location: "Centro Medico" }
+        ],
+        members: ["Yessine Ayari", "Re Serpico", "+ 3 Jolly / riserve disponibili"]
+      }
+    ];
+
+    const QUICK_PICKS = ["Platinho Ots", "Ots Musta", "Ots Yanga", "Edgardo Ots", "Coco Bongo", "Re Serpico", "Nyx Ots"];
+    const RANK_FILTERS = ["Tutti", "Boss", "Viceboss", "Caporegime", "Gorilla", "Seguace", "Aspirante"];
+    let currentRankFilter = "Tutti";
+    let currentSort = "honor";
+    let currentMembersQuery = "";
+
+    function formatHonor(num) {
+      return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function escapeAttr(str) {
+      return str.replace(/'/g, "\\'");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2300);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copiato! Pronto per Discord.");
+      } catch (e) {
+        showToast("Impossibile copiare.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getMemberSquad(name) {
+      return SQUADS.find(s => s.members.some(m => m.toLowerCase() === name.toLowerCase())) || null;
+    }
+
+    function getLinkedGroup(name) {
+      return LINKED_ACCOUNTS.find(g => g.accounts.some(a => a.toLowerCase() === name.toLowerCase())) || null;
+    }
+
+    function getHonorPosition(name) {
+      const sorted = [...MEMBERS_DATA].sort((a, b) => b.honor - a.honor);
+      return sorted.findIndex(m => m.name.toLowerCase() === name.toLowerCase()) + 1;
+    }
+
+    function activityHtml(act) {
+      if (act === "Online") {
+        return `<span style="color:var(--green); font-weight:700; display:inline-flex; align-items:center; gap:6px;"><span class="dot-online"></span>Online</span>`;
+      }
+      return `<span style="color:var(--muted); font-weight:600;">Attivo: ${act}</span>`;
+    }
+
+    function findMatches(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return [];
+      const direct = MEMBERS_DATA.filter(m => m.name.toLowerCase().includes(q));
+      const extras = [];
+      LINKED_ACCOUNTS.forEach(g => {
+        if (g.aliases.some(a => a.includes(q) || q.includes(a))) {
+          g.accounts.forEach(acc => {
+            const m = MEMBERS_DATA.find(x => x.name.toLowerCase() === acc.toLowerCase());
+            if (m && !direct.includes(m) && !extras.includes(m)) extras.push(m);
+          });
+        }
+      });
+      return [...direct, ...extras];
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.getElementById("tab-search").classList.toggle("hidden", tab !== "search");
+      document.getElementById("tab-members").classList.toggle("hidden", tab !== "members");
+      document.getElementById("tab-squads").classList.toggle("hidden", tab !== "squads");
+      document.getElementById("tab-rules").classList.toggle("hidden", tab !== "rules");
+    }
+
+    function renderProfile(member) {
+      const squad = getMemberSquad(member.name);
+      const linked = getLinkedGroup(member.name);
+      const pos = getHonorPosition(member.name);
+      const tags = member.tags.map(t => `<span class="tag-chip">${t}</span>`).join("");
+
+      let copyStr = `🛡️ OTS MAFIA — ${member.name}\n👑 Grado: ${member.rank}${member.tags.length ? " · " + member.tags.join(" · ") : ""}\n⭐ Livello: ${member.lv} | Punti Onore: ${formatHonor(member.honor)}`;
+      let statusBadge = "";
+      let fightsBlock = "";
+
+      if (member.excluded) {
+        statusBadge = `<span class="badge sq-red">🚫 Escluso dalle lotte</span>`;
+        fightsBlock = `<div style="margin-top:16px; padding:14px; border-radius:12px; background:rgba(220,38,38,0.1); border:1px solid rgba(220,38,38,0.35); font-size:0.88rem; color:#fca5a5;"><strong>Stato lotte:</strong> Escluso dalle lotte in programma. Contatta il Boss o i Viceboss per informazioni.</div>`;
+        copyStr += `\n🚫 Stato lotte: Escluso dalle lotte`;
+      } else if (squad) {
+        statusBadge = `<span class="badge ${squad.cls}">${squad.emoji} ${squad.name}</span>`;
+        const fightsHtml = squad.fights.map((f, i) => `
+          <div class="fight-row">
+            <div style="display:flex; align-items:center;"><span class="fight-num">${i + 1}</span><strong>${f.location}</strong></div>
+            <span class="time-pill">${f.time}</span>
+          </div>
+        `).join("");
+
+        const teammatesHtml = squad.members.map(tmName => {
+          const isMe = tmName.toLowerCase() === member.name.toLowerCase();
+          const tm = MEMBERS_DATA.find(x => x.name.toLowerCase() === tmName.toLowerCase());
+          return tm ? `
+            <button type="button" class="member-btn ${isMe ? "current" : ""}" onclick="selectMember('${escapeAttr(tmName)}')">
+              <span style="font-weight:${isMe ? "800" : "600"}; font-size:0.88rem;">${isMe ? "👉 " : ""}${tmName}</span>
+              <span class="badge rank-${tm.rank}">${tm.rank}</span>
+            </button>
+          ` : `
+            <div class="member-btn" style="border-style:dashed; color:var(--muted); font-size:0.84rem;">
+              <span>${tmName}</span><span>Riserva</span>
+            </div>
+          `;
+        }).join("");
+
+        fightsBlock = `
+          <div style="margin-top:20px;">
+            <div class="controls-row" style="margin-bottom:10px;">
+              <div class="section-title" style="margin:0;">🕒 Lotte assegnate (${squad.fights.length === 1 ? "Lotta singola" : "3 consecutive"})</div>
+              <button type="button" id="copy-turn-btn" class="btn-primary">📋 Copia il mio turno per Discord</button>
+            </div>
+            ${fightsHtml}
+          </div>
+          <div style="margin-top:18px;">
+            <div class="section-title">👥 Compagni di squadra</div>
+            <div class="grid-2">${teammatesHtml}</div>
+          </div>
+        `;
+
+        copyStr += `\n${squad.emoji} ${squad.name}\n🕒 Orari: ${squad.fights.map(f => `${f.time} ${f.location}`).join(" · ")}\n👥 Squadra: ${squad.members.join(", ")}`;
+      } else {
+        statusBadge = `<span class="badge rank-Aspirante">In attesa di turno</span>`;
+      }
+
+      let linkedBlock = "";
+      if (linked) {
+        linkedBlock = `
+          <div class="linked-box">
+            <div class="section-title" style="color:var(--gold); margin-bottom:6px;">🔗 Account collegati</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${linked.accounts.map(acc => `
+                <button type="button" class="chip ${acc === member.name ? "active" : ""}" onclick="selectMember('${escapeAttr(acc)}')">${acc}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("search-result").innerHTML = `
+        <div class="card card-glow">
+          <div class="profile-header">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <h2 class="profile-name">${member.name}</h2>
+                <span class="badge rank-${member.rank}">${member.rank}</span>
+                ${tags}
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px; font-size:0.82rem;">
+                ${activityHtml(member.activity)}
+                <span style="color:#3f3f4e;">•</span>
+                ${statusBadge}
+              </div>
+            </div>
+          </div>
+          <div class="stats-grid-3">
+            <div class="stat-box"><div class="stat-label">Livello</div><div class="stat-value">LV ${member.lv}</div></div>
+            <div class="stat-box"><div class="stat-label">Punti Onore</div><div class="stat-value" style="color:var(--gold);">${formatHonor(member.honor)}</div></div>
+            <div class="stat-box"><div class="stat-label">Classifica</div><div class="stat-value" style="color:#f87171;">#${pos}</div></div>
+          </div>
+          ${fightsBlock}
+          ${linkedBlock}
+        </div>
+      `;
+
+      const btn = document.getElementById("copy-turn-btn");
+      if (btn) btn.addEventListener("click", () => copyText(copyStr));
+    }
+
+    function selectMember(name) {
+      const m = MEMBERS_DATA.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (!m) return;
+      document.getElementById("player-search").value = m.name;
+      document.getElementById("clear-search").classList.remove("hidden");
+      document.getElementById("autocomplete-list").classList.add("hidden");
+      renderProfile(m);
+      switchTab("search");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderMembersList() {
+      const q = currentMembersQuery.trim().toLowerCase();
+      const list = MEMBERS_DATA.filter(m =>
+        (currentRankFilter === "Tutti" || m.rank === currentRankFilter) &&
+        (!q || m.name.toLowerCase().includes(q))
+      ).sort((a, b) => {
+        if (currentSort === "honor") return b.honor - a.honor || b.lv - a.lv;
+        if (currentSort === "level") return b.lv - a.lv || b.honor - a.honor;
+        return a.name.localeCompare(b.name);
+      });
+
+      const box = document.getElementById("members-list-container");
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Nessun membro trovato.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((m, i) => {
+        const sq = getMemberSquad(m.name);
+        return `
+          <button type="button" class="member-btn" onclick="selectMember('${escapeAttr(m.name)}')">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <span style="font-size:0.75rem; font-weight:800; color:var(--muted); min-width:26px;">#${i + 1}</span>
+              <div style="min-width:0;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                  <strong style="font-size:0.9rem;">${m.name}</strong>
+                  <span class="badge rank-${m.rank}">${m.rank}</span>
+                </div>
+                <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">
+                  LV ${m.lv} · ${m.activity}${m.excluded ? " · Escluso" : sq ? ` · ${sq.emoji} ${sq.name}` : ""}
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-weight:900; color:var(--gold); font-size:0.9rem;">${formatHonor(m.honor)}</div>
+              <div style="font-size:0.65rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Onore</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderFilterPills() {
+      const box = document.getElementById("rank-filters");
+      box.innerHTML = RANK_FILTERS.map(r => `
+        <button type="button" class="chip ${currentRankFilter === r ? "active" : ""}" data-rank="${r}">${r}</button>
+      `).join("");
+      box.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          currentRankFilter = b.dataset.rank;
+          renderFilterPills();
+          renderMembersList();
+        });
+      });
+    }
+
+    function init() {
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Quick picks
+      document.getElementById("quick-picks").innerHTML = QUICK_PICKS.map(n => `
+        <button type="button" class="chip" onclick="selectMember('${escapeAttr(n)}')">${n}</button>
+      `).join("");
+
+      // Search & autocomplete
+      const input = document.getElementById("player-search");
+      const clearBtn = document.getElementById("clear-search");
+      const dropdown = document.getElementById("autocomplete-list");
+
+      input.addEventListener("input", () => {
+        const val = input.value;
+        clearBtn.classList.toggle("hidden", !val);
+        if (!val.trim()) {
+          dropdown.classList.add("hidden");
+          return;
+        }
+        const matches = findMatches(val);
+        dropdown.innerHTML = matches.length
+          ? matches.map(m => `
+              <button type="button" class="auto-item" onclick="selectMember('${escapeAttr(m.name)}')">
+                <div>
+                  <div style="font-weight:800; font-size:0.9rem;">${m.name}</div>
+                  <div style="font-size:0.75rem; color:var(--muted);">LV ${m.lv} · ${formatHonor(m.honor)} Onore · ${m.activity}</div>
+                </div>
+                <span class="badge rank-${m.rank}">${m.rank}</span>
+              </button>
+            `).join("")
+          : `<div style="padding:12px 14px; font-size:0.85rem; color:var(--muted);">Nessun membro trovato</div>`;
+        dropdown.classList.remove("hidden");
+      });
+
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          const matches = findMatches(input.value);
+          if (matches.length) selectMember(matches[0].name);
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        clearBtn.classList.add("hidden");
+        dropdown.classList.add("hidden");
+        input.focus();
+      });
+
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".search-wrap")) dropdown.classList.add("hidden");
+      });
+
+      // Leaderboard controls
+      document.getElementById("sort-select").addEventListener("change", e => {
+        currentSort = e.target.value;
+        renderMembersList();
+      });
+      document.getElementById("members-search").addEventListener("input", e => {
+        currentMembersQuery = e.target.value;
+        renderMembersList();
+      });
+      renderFilterPills();
+      renderMembersList();
+
+      // Squads tab
+      document.getElementById("all-squads-container").innerHTML = SQUADS.map(s => `
+        <div class="card" style="margin:0;">
+          <div class="controls-row" style="margin-bottom:8px;">
+            <span class="badge ${s.cls}">${s.emoji} ${s.name}</span>
+            <span style="font-size:0.78rem; font-weight:800; color:var(--gold);">${s.fights.map(f => f.time).join(" · ")}</span>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">${s.fights.map(f => f.location).join(" · ")}</p>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${s.members.map(mName => {
+              const m = MEMBERS_DATA.find(x => x.name.toLowerCase() === mName.toLowerCase());
+              return m ? `
+                <button type="button" class="member-btn" style="padding:8px 12px;" onclick="selectMember('${escapeAttr(mName)}')">
+                  <span style="font-weight:700; font-size:0.86rem;">${mName}</span>
+                  <span class="badge rank-${m.rank}">${m.rank}</span>
+                </button>
+              ` : `
+                <div class="member-btn" style="padding:8px 12px; border-style:dashed; color:var(--muted); font-size:0.82rem;">
+                  <span>${mName}</span><span>Riserva</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("copy-all-squads-btn").addEventListener("click", () => {
+        const header = "# ⚔️ TURNI LOTTE — OTS MAFIA (3 CONSECUTIVE A SQUADRA)\n\n" +
+          "⚠️ **Saltate:** 17:45 Aeroporto · 20:25 Compton Nord · 21:20 Viale delle Stelle · 21:25 Hollywood Boulevard\n" +
+          "🚫 **Esclusi:** Congo Nonchant, Lopez Mvp, Incubo Ots, Lilia Ots, Nonno Keko\n" +
+          "📌 **Regola:** Niente casino nel nascondiglio prima delle lotte, entrate in game in orario.\n\n";
+        const body = SQUADS.map(s =>
+          `### ${s.emoji} ${s.name.toUpperCase()} — ${s.fights.map(f => `${f.time} ${f.location}`).join(" · ")}\n${s.members.map(m => `• ${m}`).join("\n")}`
+        ).join("\n\n");
+        copyText(header + body);
+      });
+
+      // Rules tab
+      document.getElementById("excluded-list").innerHTML = MEMBERS_DATA.filter(m => m.excluded).map(m => `
+        <button type="button" class="chip" style="border-color:rgba(220,38,38,0.45); color:#fca5a5;" onclick="selectMember('${escapeAttr(m.name)}')">${m.name}</button>
+      `).join("");
+
+      document.getElementById("multi-account-list").innerHTML = LINKED_ACCOUNTS.map(g => `
+        <div class="fight-row" style="margin:0; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:0.86rem;">${g.label}</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${g.accounts.map(acc => `<button type="button" class="chip" onclick="selectMember('${escapeAttr(acc)}')">${acc}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
